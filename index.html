@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Preço de Venda e Taxas — Shopee e Mercado Livre</title>
+  <meta name="description" content="Calcule o preço ideal de venda na Shopee e no Mercado Livre considerando custo, embalagem, comissão e taxa fixa para não ter prejuízo." />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #ee4d2d;
+      --primary-hover: #d73211;
+      --border: #e5e7eb;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 580px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.14);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #111827;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .results {
+      display: none;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    .highlight {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .highlight strong {
+      font-size: 2rem;
+      letter-spacing: -0.5px;
+    }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .breakdown {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 1.08rem;
+      color: #111827;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      font-size: 0.88rem;
+    }
+
+    .faq h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    .faq details {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .faq details:last-child {
+      border-bottom: none;
+    }
+
+    .faq summary {
+      font-weight: 600;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    .faq p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Calculadora de Preço e Taxas</h1>
+      <p>Descubra por quanto vender na Shopee ou Mercado Livre sem perder dinheiro nas comissões.</p>
+    </header>
+
+    <main class="card">
+      <div class="grid">
+        <div class="field full">
+          <label for="platform">Plataforma / Plano</label>
+          <select id="platform">
+            <option value="shopee_padrao">Shopee — Padrão (14% + R$ 4,00)</option>
+            <option value="shopee_frete">Shopee — Frete Grátis (20% + R$ 4,00)</option>
+            <option value="ml_classico">Mercado Livre — Clássico (12% + R$ 6,00)</option>
+            <option value="ml_premium">Mercado Livre — Premium (17% + R$ 6,00)</option>
+            <option value="custom">Personalizado (editar taxas)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cost">Custo do produto (R$)</label>
+          <input type="number" id="cost" min="0" step="0.01" placeholder="Ex: 20,00" value="20" />
+        </div>
+
+        <div class="field">
+          <label for="packaging">Embalagem e outros custos (R$)</label>
+          <input type="number" id="packaging" min="0" step="0.01" placeholder="Ex: 2,50" value="2.5" />
+        </div>
+
+        <div class="field">
+          <label for="margin">Margem de lucro desejada (%)</label>
+          <input type="number" id="margin" min="0" max="85" step="0.1" placeholder="Ex: 25" value="25" />
+          <span class="hint">Porcentagem de lucro líquido sobre o preço final</span>
+        </div>
+
+        <div class="field">
+          <label for="tax">Imposto / Nota Fiscal (%)</label>
+          <input type="number" id="tax" min="0" max="50" step="0.1" placeholder="Ex: 0" value="0" />
+          <span class="hint">Deixe 0 se for MEI ou sem imposto variável</span>
+        </div>
+
+        <div class="field">
+          <label for="commission">Comissão da plataforma (%)</label>
+          <input type="number" id="commission" min="0" max="50" step="0.1" value="14" />
+        </div>
+
+        <div class="field">
+          <label for="fixedFee">Taxa fixa por venda (R$)</label>
+          <input type="number" id="fixedFee" min="0" step="0.01" value="4" />
+        </div>
+      </div>
+
+      <button class="btn" id="calcBtn" type="button">Calcular Preço de Venda</button>
+
+      <div class="alert" id="alertBox"></div>
+
+      <section class="results" id="results">
+        <div class="highlight">
+          <span>Preço sugerido para anunciar</span>
+          <strong id="finalPrice">R$ 0,00</strong>
+        </div>
+
+        <div class="breakdown">
+          <div class="stat">
+            <small>Total de taxas + imposto</small>
+            <strong id="totalFees">R$ 0,00</strong>
+          </div>
+          <div class="stat">
+            <small>Lucro líquido por venda</small>
+            <strong id="netProfit">R$ 0,00</strong>
+          </div>
+          <div class="stat">
+            <small>Custo total do produto</small>
+            <strong id="totalCost">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <button class="btn-secondary" id="copyBtn" type="button">Copiar resumo do cálculo</button>
+      </section>
+    </main>
+
+    <section class="card faq">
+      <h2>Dúvidas frequentes</h2>
+      <details>
+        <summary>Como calcular o preço de venda sem tomar prejuízo?</summary>
+        <p>Não basta somar a porcentagem em cima do custo. Como a comissão do marketplace é descontada sobre o preço final, a fórmula correta é dividir o custo total (produto + embalagem + taxa fixa) por 1 menos a soma das porcentagens (comissão + imposto + margem desejada).</p>
+      </details>
+      <details>
+        <summary>As taxas da Shopee e do Mercado Livre estão atualizadas?</summary>
+        <p>Os presets servem como referência rápida, mas as taxas variam conforme categoria, faixa de preço e programa de frete. Você pode ajustar os campos de comissão e taxa fixa a qualquer momento para bater exatamente com a sua conta.</p>
+      </details>
+      <details>
+        <summary>Preciso instalar alguma coisa para usar?</summary>
+        <p>Não. Esta calculadora roda 100% no seu navegador, no celular ou no computador, sem enviar seus dados para nenhum servidor.</p>
+      </details>
+    </section>
+
+    <footer>
+      Ferramenta gratuita de simulação de preços. Verifique sempre as tarifas vigentes na sua conta do marketplace.
+    </footer>
+  </div>
+
+  <script>
+    const presets = {
+      shopee_padrao: { commission: 14, fixedFee: 4 },
+      shopee_frete: { commission: 20, fixedFee: 4 },
+      ml_classico: { commission: 12, fixedFee: 6 },
+      ml_premium: { commission: 17, fixedFee: 6 }
+    };
+
+    const platformEl = document.getElementById("platform");
+    const commissionEl = document.getElementById("commission");
+    const fixedFeeEl = document.getElementById("fixedFee");
+    const costEl = document.getElementById("cost");
+    const packagingEl = document.getElementById("packaging");
+    const marginEl = document.getElementById("margin");
+    const taxEl = document.getElementById("tax");
+    const calcBtn = document.getElementById("calcBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const resultsEl = document.getElementById("results");
+    const alertBox = document.getElementById("alertBox");
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    platformEl.addEventListener("change", () => {
+      const selected = presets[platformEl.value];
+      if (selected) {
+        commissionEl.value = selected.commission;
+        fixedFeeEl.value = selected.fixedFee;
+      }
+      calculate();
+    });
+
+    [commissionEl, fixedFeeEl].forEach((el) => {
+      el.addEventListener("input", () => {
+        platformEl.value = "custom";
+      });
+    });
+
+    function calculate() {
+      const cost = parseFloat(costEl.value) || 0;
+      const packaging = parseFloat(packagingEl.value) || 0;
+      const margin = (parseFloat(marginEl.value) || 0) / 100;
+      const tax = (parseFloat(taxEl.value) || 0) / 100;
+      const commission = (parseFloat(commissionEl.value) || 0) / 100;
+      const fixedFee = parseFloat(fixedFeeEl.value) || 0;
+
+      const totalPercent = margin + tax + commission;
+      alertBox.style.display = "none";
+
+      if (totalPercent >= 0.99) {
+        resultsEl.classList.remove("visible");
+        alertBox.textContent = "A soma de comissão + imposto + margem de lucro não pode chegar a 100%. Reduza a margem desejada.";
+        alertBox.style.display = "block";
+        return;
+      }
+
+      const baseCost = cost + packaging;
+      const finalPrice = (baseCost + fixedFee) / (1 - totalPercent);
+      const totalFees = (finalPrice * commission) + fixedFee + (finalPrice * tax);
+      const netProfit = finalPrice - baseCost - totalFees;
+
+      document.getElementById("finalPrice").textContent = formatBRL(finalPrice);
+      document.getElementById("totalFees").textContent = formatBRL(totalFees);
+      document.getElementById("netProfit").textContent = formatBRL(netProfit);
+      document.getElementById("totalCost").textContent = formatBRL(baseCost);
+
+      resultsEl.classList.add("visible");
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      const text = [
+        "Preço sugerido: " + document.getElementById("finalPrice").textContent,
+        "Total de taxas + imposto: " + document.getElementById("totalFees").textContent,
+        "Lucro líquido: " + document.getElementById("netProfit").textContent,
+        "Custo total: " + document.getElementById("totalCost").textContent
+      ].join(" | ");
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Resumo copiado!";
+        setTimeout(() => { copyBtn.textContent = "Copiar resumo do cálculo"; }, 2000);
+      } catch (e) {
+        copyBtn.textContent = "Não foi possível copiar automaticamente";
+      }
+    });
+
+    calcBtn.addEventListener("click", calculate);
+    calculate();
+  </script>
+</body>
+</html>
